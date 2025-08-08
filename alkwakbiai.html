@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام مساعدة صيدلية الكواكبي الذكي</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap');
+        
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0284c7;
+            --secondary: #64748b;
+            --accent: #22d3ee;
+            --light: #f1f5f9;
+            --dark: #0f172a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+        
+        * {
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.3);
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--dark) 0%, #1e293b 100%);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.3);
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(14, 165, 233, 0.2);
+            border-right: 3px solid var(--accent);
+        }
+        
+        .sidebar-item.active {
+            background: rgba(14, 165, 233, 0.3);
+            border-right: 3px solid var(--accent);
+        }
+        
+        .chat-container {
+            height: calc(100vh - 180px);
+        }
+        
+        .message {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pill-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+        }
+        
+        .card {
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-field {
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+        
+        .floating-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-button:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+        
+        .loader {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            transform: translateX(-400px);
+            transition: transform 0.3s ease;
+            z-index: 3000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-right: 4px solid var(--success);
+        }
+        
+        .notification.error {
+            border-right: 4px solid var(--danger);
+        }
+        
+        .notification.warning {
+            border-right: 4px solid var(--warning);
+        }
+        
+        .notification.info {
+            border-right: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification Container -->
+    <div id="notification" class="notification">
+        <i class="ml-2"></i>
+        <span></span>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar text-white p-4 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="pill-icon">
+                <i class="fas fa-pills"></i>
+            </div>
+            <h1 class="text-2xl font-bold mr-3">نظام مساعدة صيدلية الكواكبي الذكي</h1>
+        </div>
+        <div class="flex items-center">
+            <div class="ml-4 relative">
+                <input type="text" placeholder="بحث..." class="bg-white bg-opacity-20 rounded-full py-2 px-4 text-white placeholder-white focus:outline-none focus:ring-2 focus:ring-white">
+                <i class="fas fa-search absolute left-3 top-3 text-white opacity-70"></i>
+            </div>
+            <div class="ml-4 flex items-center">
+                <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center">
+                    <i class="fas fa-user"></i>
+                </div>
+                <span class="mr-2">مدير النظام</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <div class="sidebar w-64 text-white min-h-screen p-4">
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold mb-4">القائمة الرئيسية</h2>
+                <ul>
+                    <li class="sidebar-item active p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt ml-2"></i>
+                        <span>لوحة التحكم</span>
+                    </li>
+                    <li class="sidebar-item p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('chat')">
+                        <i class="fas fa-comments ml-2"></i>
+                        <span>المساعد الذكي</span>
+                    </li>
+                    <li class="sidebar-item p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('inventory')">
+                        <i class="fas fa-boxes ml-2"></i>
+                        <span>إدارة المخزون</span>
+                    </li>
+                    <li class="sidebar-item p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('sales')">
+                        <i class="fas fa-shopping-cart ml-2"></i>
+                        <span>تسجيل المبيعات</span>
+                    </li>
+                    <li class="sidebar-item p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('reports')">
+                        <i class="fas fa-chart-bar ml-2"></i>
+                        <span>التقارير والتحليلات</span>
+                    </li>
+                    <li class="sidebar-item p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('prescriptions')">
+                        <i class="fas fa-file-prescription ml-2"></i>
+                        <span>الوصفات الطبية</span>
+                    </li>
+                    <li class="sidebar-item p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('video')">
+                        <i class="fas fa-video ml-2"></i>
+                        <span>إنشاء الفيديو</span>
+                    </li>
+                    <li class="sidebar-item p-3 rounded-lg mb-2 cursor-pointer" onclick="showSection('settings')">
+                        <i class="fas fa-cog ml-2"></i>
+                        <span>الإعدادات</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="mt-auto">
+                <h3 class="text-lg font-semibold mb-3">نظام المساعدة</h3>
+                <div class="bg-blue-900 bg-opacity-30 rounded-lg p-4">
+                    <p class="text-sm mb-2">النسخة: 1.0.0</p>
+                    <p class="text-sm mb-2">آخر تحديث: 01/06/2024</p>
+                    <button class="text-xs bg-blue-700 hover:bg-blue-600 py-1 px-2 rounded transition">
+                        التحقق من التحديثات
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 p-6">
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">لوحة التحكم</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="card glass-effect p-6 rounded-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">إجمالي المبيعات اليوم</p>
+                                <p class="text-2xl font-bold mt-1">$1,245.60</p>
+                                <p class="text-green-500 text-sm mt-1">
+                                    <i class="fas fa-arrow-up"></i> 12.5% من الأمس
+                                </p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-lg">
+                                <i class="fas fa-dollar-sign text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass-effect p-6 rounded-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">المنتجات في المخزون</p>
+                                <p class="text-2xl font-bold mt-1">324</p>
+                                <p class="text-red-500 text-sm mt-1">
+                                    <i class="fas fa-arrow-down"></i> 5 منتجات منخفضة
+                                </p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i class="fas fa-box text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass-effect p-6 rounded-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">الوصفات الطبية اليوم</p>
+                                <p class="text-2xl font-bold mt-1">28</p>
+                                <p class="text-green-500 text-sm mt-1">
+                                    <i class="fas fa-arrow-up"></i> 8% من الأمس
+                                </p>
+                            </div>
+                            <div class="bg-purple-100 p-3 rounded-lg">
+                                <i class="fas fa-file-prescription text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass-effect p-6 rounded-xl">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">العملاء الجدد</p>
+                                <p class="text-2xl font-bold mt-1">15</p>
+                                <p class="text-green-500 text-sm mt-1">
+                                    <i class="fas fa-arrow-up"></i> 20% من الأمس
+                                </p>
+                            </div>
+                            <div class="bg-yellow-100 p-3 rounded-lg">
+                                <i class="fas fa-users text-yellow-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card glass-effect p-6 rounded-xl">
+                        <h3 class="text-lg font-semibold mb-4">أكثر الأدوية مبيعاً</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead>
+                                    <tr class="text-gray-500 text-sm">
+                                        <th class="text-right pb-2">اسم الدواء</th>
+                                        <th class="text-right pb-2">الكمية</th>
+                                        <th class="text-right pb-2">الإيرادات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-t">
+                                        <td class="py-3">تجريب</td>
+                                        <td class="py-3">24</td>
+                                        <td class="py-3">$240.00</td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">بنادول</td>
+                                        <td class="py-3">18</td>
+                                        <td class="py-3">$162.00</td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">أوجمنتين</td>
+                                        <td class="py-3">15</td>
+                                        <td class="py-3">$225.00</td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">فيتامين د</td>
+                                        <td class="py-3">12</td>
+                                        <td class="py-3">$96.00</td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">كونجستال</td>
+                                        <td class="py-3">10</td>
+                                        <td class="py-3">$80.00</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card glass-effect p-6 rounded-xl">
+                        <h3 class="text-lg font-semibold mb-4">المنتجات منخفضة المخزون</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead>
+                                    <tr class="text-gray-500 text-sm">
+                                        <th class="text-right pb-2">اسم الدواء</th>
+                                        <th class="text-right pb-2">الكمية المتبقية</th>
+                                        <th class="text-right pb-2">الحد الأدنى</th>
+                                        <th class="text-right pb-2">الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-t">
+                                        <td class="py-3">فلاجيل</td>
+                                        <td class="py-3">3</td>
+                                        <td class="py-3">10</td>
+                                        <td class="py-3"><span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">حرج</span></td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">أموكسيسيلين</td>
+                                        <td class="py-3">5</td>
+                                        <td class="py-3">15</td>
+                                        <td class="py-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">منخفض</span></td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">زيرتاك</td>
+                                        <td class="py-3">7</td>
+                                        <td class="py-3">12</td>
+                                        <td class="py-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">منخفض</span></td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">فولتارين</td>
+                                        <td class="py-3">8</td>
+                                        <td class="py-3">20</td>
+                                        <td class="py-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">منخفض</span></td>
+                                    </tr>
+                                    <tr class="border-t">
+                                        <td class="py-3">كيتوترول</td>
+                                        <td class="py-3">9</td>
+                                        <td class="py-3">15</td>
+                                        <td class="py-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">منخفض</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Section -->
+            <div id="chat" class="section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">المساعد الذكي للصيدلية</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="glass-effect rounded-xl p-6 h-full">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-semibold">محادثة مع المساعد الذكي</h3>
+                                <div class="flex space-x-2">
+                                    <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-full transition">
+                                        <i class="fas fa-cog"></i>
+                                    </button>
+                                    <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-full transition">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-container bg-gray-50 rounded-lg p-4 mb-4 overflow-y-auto">
+                                <div class="message mb-4">
+                                    <div class="flex items-start">
+                                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                            <i class="fas fa-robot text-blue-600"></i>
+                                        </div>
+                                        <div class="bg-white p-4 rounded-lg shadow-sm max-w-md">
+                                            <p class="text-gray-700">مرحباً! أنا المساعد الذكي لصيدلية الكواكبي. كيف يمكنني مساعدتك اليوم؟</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div id="chatMessages" class="space-y-4">
+                                    <!-- Messages will be added here dynamically -->
+                                </div>
+                                
+                                <div id="typingIndicator" class="message hidden">
+                                    <div class="flex items-start">
+                                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                            <i class="fas fa-robot text-blue-600"></i>
+                                        </div>
+                                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                                            <div class="flex space-x-1">
+                                                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                                                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                                                <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." class="input-field flex-1 border border-gray-300 rounded-l-lg py-3 px-4 focus:outline-none">
+                                <button id="sendButton" class="btn-primary text-white py-3 px-6 rounded-l-lg">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-1">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">الأوامر السريعة</h3>
+                            <div class="space-y-3">
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickCommand('سجل بيع دواء تجريب بسعر 10 دولار')">
+                                    <i class="fas fa-shopping-cart text-blue-500 ml-2"></i>
+                                    <span>تسجيل بيع دواء</span>
+                                </button>
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickCommand('ما هي كمية تجريب المتبقية في المخزون؟')">
+                                    <i class="fas fa-box text-green-500 ml-2"></i>
+                                    <span>الاستعلام عن المخزون</span>
+                                </button>
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickCommand('أظهر لي الأدوية التي ستنتهي صلاحيتها هذا الشهر')">
+                                    <i class="fas fa-calendar-alt text-yellow-500 ml-2"></i>
+                                    <span>الاستعلام عن تواريخ الانتهاء</span>
+                                </button>
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickCommand('ما هي الأدوية الأكثر مبيعاً هذا الأسبوع؟')">
+                                    <i class="fas fa-chart-line text-purple-500 ml-2"></i>
+                                    <span>تقرير المبيعات</span>
+                                </button>
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickCommand('هل هناك أي تفاعلات دوائية معروفة بين الباراسيتامول والإيبوبروفين؟')">
+                                    <i class="fas fa-pills text-red-500 ml-2"></i>
+                                    <span>الاستعلام عن التفاعلات الدوائية</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">معلومات النظام</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">حالة الاتصال</span>
+                                    <span class="text-green-600 font-medium">متصل</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">النموذج المستخدم</span>
+                                    <span class="text-gray-800 font-medium">Gemini 2.0 Flash</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">الاستجابة المتوسطة</span>
+                                    <span class="text-gray-800 font-medium">1.2 ثانية</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">آخر تحديث</span>
+                                    <span class="text-gray-800 font-medium">اليوم</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Section -->
+            <div id="inventory" class="section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">إدارة المخزون</h2>
+                
+                <div class="glass-effect rounded-xl p-6 mb-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                        <h3 class="text-lg font-semibold mb-4 md:mb-0">قائمة الأدوية</h3>
+                        <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2">
+                            <div class="relative">
+                                <input type="text" placeholder="بحث عن دواء..." class="input-field border border-gray-300 rounded-lg py-2 px-4 pl-10 focus:outline-none">
+                                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                            </div>
+                            <button class="btn-primary text-white py-2 px-4 rounded-lg" onclick="showAddMedicineModal()">
+                                <i class="fas fa-plus ml-2"></i>
+                                إضافة دواء جديد
+                            </button>
+                            <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition">
+                                <i class="fas fa-file-export ml-2"></i>
+                                تصدير
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-600 text-sm">
+                                    <th class="text-right p-3">اسم الدواء</th>
+                                    <th class="text-right p-3">الشركة المصنعة</th>
+                                    <th class="text-right p-3">الكمية</th>
+                                    <th class="text-right p-3">سعر الوحدة</th>
+                                    <th class="text-right p-3">تاريخ الانتهاء</th>
+                                    <th class="text-right p-3">الحالة</th>
+                                    <th class="text-right p-3">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-t hover:bg-gray-50">
+                                    <td class="p-3 font-medium">تجريب</td>
+                                    <td class="p-3">شركة الأدوية المتحدة</td>
+                                    <td class="p-3">24</td>
+                                    <td class="p-3">$10.00</td>
+                                    <td class="p-3">12/2025</td>
+                                    <td class="p-3"><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">متوفر</span></td>
+                                    <td class="p-3">
+                                        <div class="flex space-x-2">
+                                            <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="border-t hover:bg-gray-50">
+                                    <td class="p-3 font-medium">بنادول</td>
+                                    <td class="p-3">جلاكسو سميث كلاين</td>
+                                    <td class="p-3">45</td>
+                                    <td class="p-3">$9.00</td>
+                                    <td class="p-3">08/2025</td>
+                                    <td class="p-3"><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">متوفر</span></td>
+                                    <td class="p-3">
+                                        <div class="flex space-x-2">
+                                            <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="border-t hover:bg-gray-50">
+                                    <td class="p-3 font-medium">أوجمنتين</td>
+                                    <td class="p-3">جلاكسو سميث كلاين</td>
+                                    <td class="p-3">18</td>
+                                    <td class="p-3">$15.00</td>
+                                    <td class="p-3">10/2024</td>
+                                    <td class="p-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">ينتهي قريباً</span></td>
+                                    <td class="p-3">
+                                        <div class="flex space-x-2">
+                                            <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="border-t hover:bg-gray-50">
+                                    <td class="p-3 font-medium">فلاجيل</td>
+                                    <td class="p-3">سانوفي</td>
+                                    <td class="p-3">3</td>
+                                    <td class="p-3">$12.00</td>
+                                    <td class="p-3">06/2025</td>
+                                    <td class="p-3"><span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">منخفض</span></td>
+                                    <td class="p-3">
+                                        <div class="flex space-x-2">
+                                            <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="border-t hover:bg-gray-50">
+                                    <td class="p-3 font-medium">أموكسيسيلين</td>
+                                    <td class="p-3">شركة الأدوية المتحدة</td>
+                                    <td class="p-3">5</td>
+                                    <td class="p-3">$8.00</td>
+                                    <td class="p-3">03/2025</td>
+                                    <td class="p-3"><span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">منخفض</span></td>
+                                    <td class="p-3">
+                                        <div class="flex space-x-2">
+                                            <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button>
+                                            <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mt-6">
+                        <div class="text-sm text-gray-600">
+                            إظهار 1-5 من 324 نتيجة
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                            <button class="bg-blue-600 text-white p-2 rounded-lg">1</button>
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">2</button>
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">3</button>
+                            <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sales Section -->
+            <div id="sales" class="section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">تسجيل المبيعات</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">سجل بيع جديد</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                <div>
+                                    <label class="block text-gray-700 mb-2">اسم الدواء</label>
+                                    <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                        <option>تجريب</option>
+                                        <option>بنادول</option>
+                                        <option>أوجمنتين</option>
+                                        <option>فلاجيل</option>
+                                        <option>أموكسيسيلين</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">الكمية</label>
+                                    <input type="number" value="1" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">سعر الوحدة ($)</label>
+                                    <input type="number" value="10.00" step="0.01" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">الإجمالي ($)</label>
+                                    <input type="number" value="10.00" step="0.01" readonly class="w-full border border-gray-300 rounded-lg py-2 px-4 bg-gray-100">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label class="block text-gray-700 mb-2">ملاحظات</label>
+                                <textarea class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="flex justify-end">
+                                <button class="btn-primary text-white py-2 px-6 rounded-lg" onclick="recordSale()">
+                                    <i class="fas fa-save ml-2"></i>
+                                    تسجيل البيع
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">آخر المبيعات</h3>
+                            
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full">
+                                    <thead>
+                                        <tr class="bg-gray-100 text-gray-600 text-sm">
+                                            <th class="text-right p-3">رقم الفاتورة</th>
+                                            <th class="text-right p-3">اسم الدواء</th>
+                                            <th class="text-right p-3">الكمية</th>
+                                            <th class="text-right p-3">السعر</th>
+                                            <th class="text-right p-3">التاريخ</th>
+                                            <th class="text-right p-3">الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3">#1024</td>
+                                            <td class="p-3">تجريب</td>
+                                            <td class="p-3">2</td>
+                                            <td class="p-3">$20.00</td>
+                                            <td class="p-3">01/06/2024</td>
+                                            <td class="p-3">
+                                                <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-receipt"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3">#1023</td>
+                                            <td class="p-3">بنادول</td>
+                                            <td class="p-3">1</td>
+                                            <td class="p-3">$9.00</td>
+                                            <td class="p-3">01/06/2024</td>
+                                            <td class="p-3">
+                                                <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-receipt"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3">#1022</td>
+                                            <td class="p-3">أوجمنتين</td>
+                                            <td class="p-3">1</td>
+                                            <td class="p-3">$15.00</td>
+                                            <td class="p-3">31/05/2024</td>
+                                            <td class="p-3">
+                                                <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-receipt"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3">#1021</td>
+                                            <td class="p-3">فيتامين د</td>
+                                            <td class="p-3">3</td>
+                                            <td class="p-3">$24.00</td>
+                                            <td class="p-3">31/05/2024</td>
+                                            <td class="p-3">
+                                                <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-receipt"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3">#1020</td>
+                                            <td class="p-3">تجريب</td>
+                                            <td class="p-3">1</td>
+                                            <td class="p-3">$10.00</td>
+                                            <td class="p-3">30/05/2024</td>
+                                            <td class="p-3">
+                                                <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-receipt"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-1">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">ملخص المبيعات اليوم</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">إجمالي المبيعات</span>
+                                    <span class="font-semibold">$1,245.60</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">عدد الفواتير</span>
+                                    <span class="font-semibold">42</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">متوسط قيمة الفاتورة</span>
+                                    <span class="font-semibold">$29.66</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">الأكثر مبيعاً</span>
+                                    <span class="font-semibold">تجريب</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">العملاء</span>
+                                    <span class="font-semibold">38</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">إجراءات سريعة</h3>
+                            
+                            <div class="space-y-3">
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickSale('تجريب', 1, 10.00)">
+                                    <i class="fas fa-plus-circle text-green-500 ml-2"></i>
+                                    <span>بيع تجريب ($10)</span>
+                                </button>
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickSale('بنادول', 1, 9.00)">
+                                    <i class="fas fa-plus-circle text-green-500 ml-2"></i>
+                                    <span>بيع بنادول ($9)</span>
+                                </button>
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickSale('أوجمنتين', 1, 15.00)">
+                                    <i class="fas fa-plus-circle text-green-500 ml-2"></i>
+                                    <span>بيع أوجمنتين ($15)</span>
+                                </button>
+                                <button class="w-full text-right bg-white hover:bg-gray-100 p-3 rounded-lg border border-gray-200 transition" onclick="quickSale('فيتامين د', 1, 8.00)">
+                                    <i class="fas fa-plus-circle text-green-500 ml-2"></i>
+                                    <span>بيع فيتامين د ($8)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div id="reports" class="section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">التقارير والتحليلات</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">تقرير المبيعات</h3>
+                        <div class="flex items-center justify-center h-48">
+                            <div class="text-center">
+                                <i class="fas fa-chart-line text-5xl text-blue-500 mb-3"></i>
+                                <p class="text-gray-600">مخطط المبيعات الشهري</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition">
+                                عرض التقرير الكامل
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">تقرير المخزون</h3>
+                        <div class="flex items-center justify-center h-48">
+                            <div class="text-center">
+                                <i class="fas fa-boxes text-5xl text-green-500 mb-3"></i>
+                                <p class="text-gray-600">تحليل المخزون الحالي</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button class="w-full bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition">
+                                عرض التقرير الكامل
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-lg font-semibold mb-4">تقرير العملاء</h3>
+                        <div class="flex items-center justify-center h-48">
+                            <div class="text-center">
+                                <i class="fas fa-users text-5xl text-purple-500 mb-3"></i>
+                                <p class="text-gray-600">تحليل العملاء والمبيعات</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg transition">
+                                عرض التقرير الكامل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">إنشاء تقرير مخصص</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-gray-700 mb-2">نوع التقرير</label>
+                            <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                <option>تقرير المبيعات</option>
+                                <option>تقرير المخزون</option>
+                                <option>تقرير العملاء</option>
+                                <option>تقرير الأدوية منخفضة المخزون</option>
+                                <option>تقرير الأدوية nearing expiry</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 mb-2">الفترة الزمنية</label>
+                            <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                <option>اليوم</option>
+                                <option>هذا الأسبوع</option>
+                                <option>هذا الشهر</option>
+                                <option>الربع الحالي</option>
+                                <option>السنة الحالية</option>
+                                <option>مخصص</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 mb-2">من تاريخ</label>
+                            <input type="date" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 mb-2">إلى تاريخ</label>
+                            <input type="date" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex justify-end">
+                        <button class="btn-primary text-white py-2 px-6 rounded-lg">
+                            <i class="fas fa-file-alt ml-2"></i>
+                            إنشاء التقرير
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescriptions Section -->
+            <div id="prescriptions" class="section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">الوصفات الطبية</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                                <h3 class="text-lg font-semibold mb-4 md:mb-0">قائمة الوصفات الطبية</h3>
+                                <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2">
+                                    <div class="relative">
+                                        <input type="text" placeholder="بحث عن وصفة..." class="input-field border border-gray-300 rounded-lg py-2 px-4 pl-10 focus:outline-none">
+                                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                                    </div>
+                                    <button class="btn-primary text-white py-2 px-4 rounded-lg">
+                                        <i class="fas fa-plus ml-2"></i>
+                                        إضافة وصفة جديدة
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full">
+                                    <thead>
+                                        <tr class="bg-gray-100 text-gray-600 text-sm">
+                                            <th class="text-right p-3">رقم الوصفة</th>
+                                            <th class="text-right p-3">اسم الطبيب</th>
+                                            <th class="text-right p-3">اسم المريض</th>
+                                            <th class="text-right p-3">التاريخ</th>
+                                            <th class="text-right p-3">الحالة</th>
+                                            <th class="text-right p-3">الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3 font-medium">#PR-1001</td>
+                                            <td class="p-3">د. أحمد محمد</td>
+                                            <td class="p-3">سامي عبدالله</td>
+                                            <td class="p-3">01/06/2024</td>
+                                            <td class="p-3"><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">مكتملة</span></td>
+                                            <td class="p-3">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-eye"></i></button>
+                                                    <button class="text-green-600 hover:text-green-800"><i class="fas fa-print"></i></button>
+                                                    <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3 font-medium">#PR-1002</td>
+                                            <td class="p-3">د. فاطمة علي</td>
+                                            <td class="p-3">نورا خالد</td>
+                                            <td class="p-3">31/05/2024</td>
+                                            <td class="p-3"><span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">قيد التنفيذ</span></td>
+                                            <td class="p-3">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-eye"></i></button>
+                                                    <button class="text-green-600 hover:text-green-800"><i class="fas fa-print"></i></button>
+                                                    <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3 font-medium">#PR-1003</td>
+                                            <td class="p-3">د. محمد سعيد</td>
+                                            <td class="p-3">عمر حسن</td>
+                                            <td class="p-3">30/05/2024</td>
+                                            <td class="p-3"><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">مكتملة</span></td>
+                                            <td class="p-3">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-eye"></i></button>
+                                                    <button class="text-green-600 hover:text-green-800"><i class="fas fa-print"></i></button>
+                                                    <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3 font-medium">#PR-1004</td>
+                                            <td class="p-3">د. سارة أحمد</td>
+                                            <td class="p-3">ليلى يوسف</td>
+                                            <td class="p-3">29/05/2024</td>
+                                            <td class="p-3"><span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded">ملغاة</span></td>
+                                            <td class="p-3">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-eye"></i></button>
+                                                    <button class="text-green-600 hover:text-green-800"><i class="fas fa-print"></i></button>
+                                                    <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t hover:bg-gray-50">
+                                            <td class="p-3 font-medium">#PR-1005</td>
+                                            <td class="p-3">د. خالد عبدالله</td>
+                                            <td class="p-3">مريم علي</td>
+                                            <td class="p-3">28/05/2024</td>
+                                            <td class="p-3"><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">مكتملة</span></td>
+                                            <td class="p-3">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-eye"></i></button>
+                                                    <button class="text-green-600 hover:text-green-800"><i class="fas fa-print"></i></button>
+                                                    <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="flex justify-between items-center mt-6">
+                                <div class="text-sm text-gray-600">
+                                    إظهار 1-5 من 28 نتيجة
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                    <button class="bg-blue-600 text-white p-2 rounded-lg">1</button>
+                                    <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">2</button>
+                                    <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">3</button>
+                                    <button class="bg-gray-200 hover:bg-gray-300 p-2 rounded-lg transition">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-1">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">إحصائيات الوصفات</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">الوصفات اليوم</span>
+                                    <span class="font-semibold">5</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">الوصفات هذا الأسبوع</span>
+                                    <span class="font-semibold">28</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">الوصفات هذا الشهر</span>
+                                    <span class="font-semibold">112</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">الوصفات المكتملة</span>
+                                    <span class="font-semibold">95</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">الوصفات قيد التنفيذ</span>
+                                    <span class="font-semibold">17</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">الوصفات المعلقة</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="font-medium">#PR-1002</p>
+                                            <p class="text-sm text-gray-600">نورا خالد</p>
+                                        </div>
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">قيد التنفيذ</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="font-medium">#PR-1007</p>
+                                            <p class="text-sm text-gray-600">أحمد خالد</p>
+                                        </div>
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">قيد التنفيذ</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+                                    <div class="flex justify-between items-center">
+                                        <div>
+                                            <p class="font-medium">#PR-1009</p>
+                                            <p class="text-sm text-gray-600">فاطمة علي</p>
+                                        </div>
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">قيد التنفيذ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Section -->
+            <div id="video" class="section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">إنشاء الفيديو</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">إنشاء فيديو جديد</h3>
+                            
+                            <div class="grid grid-cols-1 gap-6">
+                                <div>
+                                    <label class="block text-gray-700 mb-2">نموذج الفيديو</label>
+                                    <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                        <option>cogvideox-3</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">وصف الفيديو</label>
+                                    <textarea class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none" rows="3" placeholder="اكتب وصفاً للفيديو الذي تريد إنشاءه..."></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">صورة (اختياري)</label>
+                                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-3"></i>
+                                        <p class="text-gray-600 mb-2">اسحب وأفلت الصورة هنا أو انقر للاختيار</p>
+                                        <p class="text-sm text-gray-500">PNG, JPG, JPEG حتى 5MB</p>
+                                        <input type="file" class="hidden" id="imageUpload">
+                                        <button class="mt-3 bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition" onclick="document.getElementById('imageUpload').click()">
+                                            اختر صورة
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">جودة الفيديو</label>
+                                        <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                            <option value="speed">سرعة (أسرع)</option>
+                                            <option value="quality">جودة (أعلى جودة)</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">مقاس الفيديو</label>
+                                        <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                            <option value="1280x720">1280x720 (HD)</option>
+                                            <option value="1920x1080">1920x1080 (Full HD)</option>
+                                            <option value="3840x2160">3840x2160 (4K)</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">معدل الإطارات</label>
+                                        <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                            <option value="30">30 إطار/ثانية</option>
+                                            <option value="60">60 إطار/ثانية</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-gray-700 mb-2">المدة</label>
+                                        <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                            <option value="5">5 ثوانٍ</option>
+                                            <option value="10">10 ثوانٍ</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="withAudio" class="ml-2">
+                                    <label for="withAudio" class="text-gray-700">إضافة مؤثرات صوتية</label>
+                                </div>
+                                
+                                <div class="flex justify-end">
+                                    <button class="btn-primary text-white py-2 px-6 rounded-lg" onclick="generateVideo()">
+                                        <i class="fas fa-magic ml-2"></i>
+                                        إنشاء الفيديو
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">الفيديوهات المنشأة</h3>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white rounded-lg overflow-hidden shadow-sm">
+                                    <div class="relative">
+                                        <img src="https://via.placeholder.com/400x225" alt="Video thumbnail" class="w-full h-40 object-cover">
+                                        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                                            <i class="fas fa-play-circle text-white text-4xl"></i>
+                                        </div>
+                                    </div>
+                                    <div class="p-4">
+                                        <h4 class="font-medium mb-1">فيديو تعريفي للدواء</h4>
+                                        <p class="text-sm text-gray-600 mb-2">تم إنشاؤه في: 01/06/2024</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded">مكتمل</span>
+                                            <div class="flex space-x-2">
+                                                <button class="text-blue-600 hover:text-blue-800"><i class="fas fa-download"></i></button>
+                                                <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-white rounded-lg overflow-hidden shadow-sm">
+                                    <div class="relative">
+                                        <img src="https://via.placeholder.com/400x225" alt="Video thumbnail" class="w-full h-40 object-cover">
+                                        <div class="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                                            <div class="loader"></div>
+                                        </div>
+                                    </div>
+                                    <div class="p-4">
+                                        <h4 class="font-medium mb-1">فيديو تعليمي للاستخدام</h4>
+                                        <p class="text-sm text-gray-600 mb-2">تم إنشاؤه في: 01/06/2024</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded">قيد المعالجة</span>
+                                            <div class="flex space-x-2">
+                                                <button class="text-gray-400"><i class="fas fa-download"></i></button>
+                                                <button class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-1">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">قوالب جاهزة</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="bg-white p-4 rounded-lg border border-gray-200 cursor-pointer hover:border-blue-500 transition">
+                                    <h4 class="font-medium mb-2">القبلة الفرنسية</h4>
+                                    <p class="text-sm text-gray-600 mb-3">قالب مؤثرات بصرية شائع</p>
+                                    <button class="text-blue-600 text-sm font-medium">استخدم القالب</button>
+                                </div>
+                                
+                                <div class="bg-white p-4 rounded-lg border border-gray-200 cursor-pointer hover:border-blue-500 transition">
+                                    <h4 class="font-medium mb-2">رقصة الجسم</h4>
+                                    <p class="text-sm text-gray-600 mb-3">قالب مؤثرات بصرية شائع</p>
+                                    <button class="text-blue-600 text-sm font-medium">استخدم القالب</button>
+                                </div>
+                                
+                                <div class="bg-white p-4 rounded-lg border border-gray-200 cursor-pointer hover:border-blue-500 transition">
+                                    <h4 class="font-medium mb-2">الجاذبية</h4>
+                                    <p class="text-sm text-gray-600 mb-3">قالب مؤثرات بصرية شائع</p>
+                                    <button class="text-blue-600 text-sm font-medium">استخدم القالب</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">معلومات النظام</h3>
+                            
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">النموذج المستخدم</span>
+                                    <span class="text-gray-800 font-medium">CogVideoX-3</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">الحد الأقصى للمدة</span>
+                                    <span class="text-gray-800 font-medium">10 ثوانٍ</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">الحد الأقصى للدقة</span>
+                                    <span class="text-gray-800 font-medium">4K</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">الفيديوهات المتبقية</span>
+                                    <span class="text-gray-800 font-medium">15/20</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="settings" class="section hidden">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">الإعدادات</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">إعدادات النظام</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-gray-700 mb-2">اسم الصيدلية</label>
+                                    <input type="text" value="صيدلية الكواكبي" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">العملة</label>
+                                    <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                        <option selected>دولار أمريكي ($)</option>
+                                        <option>ريال سعودي (ر.س)</option>
+                                        <option>درهم إماراتي (د.إ)</option>
+                                        <option>دينار كويتي (د.ك)</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">المنطقة الزمنية</label>
+                                    <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                        <option selected>(GMT+03:00) الرياض</option>
+                                        <option>(GMT+03:00) الكويت</option>
+                                        <option>(GMT+04:00) أبوظبي</option>
+                                        <option>(GMT+02:00) القاهرة</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">لغة النظام</label>
+                                    <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                        <option selected>العربية</option>
+                                        <option>الإنجليزية</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="notifications" class="ml-2" checked>
+                                    <label for="notifications" class="text-gray-700">تفعيل الإشعارات</label>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="lowStockAlert" class="ml-2" checked>
+                                    <label for="lowStockAlert" class="text-gray-700">إشعارات المخزون المنخفض</label>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="expiryAlert" class="ml-2" checked>
+                                    <label for="expiryAlert" class="text-gray-700">إشعارات انتهاء الصلاحية</label>
+                                </div>
+                                
+                                <div class="flex justify-end">
+                                    <button class="btn-primary text-white py-2 px-6 rounded-lg">
+                                        <i class="fas fa-save ml-2"></i>
+                                        حفظ الإعدادات
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">إعدادات API</h3>
+                            
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-gray-700 mb-2">مفتاح API</label>
+                                    <div class="flex">
+                                        <input type="text" value="AIzaSyAwNUsR8LW6Z5cB9pKb-NGbil1TsxXigdQ" readonly class="input-field flex-1 border border-gray-300 rounded-l-lg py-2 px-4 focus:outline-none bg-gray-100">
+                                        <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-r-lg transition">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-gray-700 mb-2">نموذج الذكاء الاصطناعي</label>
+                                    <select class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                                        <option selected>Gemini 2.0 Flash</option>
+                                        <option>Gemini Pro</option>
+                                        <option>Gemini Ultra</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="flex justify-end">
+                                    <button class="btn-primary text-white py-2 px-6 rounded-lg">
+                                        <i class="fas fa-save ml-2"></i>
+                                        حفظ الإعدادات
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="lg:col-span-1">
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">معلومات النظام</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">إصدار النظام</span>
+                                    <span class="font-semibold">1.0.0</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">آخر تحديث</span>
+                                    <span class="font-semibold">01/06/2024</span>
+                                </div>
+                                <div class="flex justify-between items-center pb-2 border-b">
+                                    <span class="text-gray-600">حالة النظام</span>
+                                    <span class="font-semibold text-green-600">يعمل بشكل طبيعي</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">حالة الاتصال</span>
+                                    <span class="font-semibold text-green-600">متصل</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">النسخ الاحتياطي والاستعادة</h3>
+                            
+                            <div class="space-y-4">
+                                <p class="text-gray-600 text-sm">قم بإنشاء نسخة احتياطية من بياناتك أو استعادة نسخة سابقة.</p>
+                                
+                                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition">
+                                    <i class="fas fa-download ml-2"></i>
+                                    إنشاء نسخة احتياطية
+                                </button>
+                                
+                                <button class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition">
+                                    <i class="fas fa-upload ml-2"></i>
+                                    استعادة نسخة احتياطية
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="floating-button pulse" onclick="showSection('chat')">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- Add Medicine Modal -->
+    <div id="addMedicineModal" class="modal">
+        <div class="glass-effect rounded-xl p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold">إضافة دواء جديد</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="closeModal('addMedicineModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 mb-2">اسم الدواء</label>
+                    <input type="text" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">الشركة المصنعة</label>
+                    <input type="text" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">الكمية</label>
+                    <input type="number" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">سعر الوحدة ($)</label>
+                    <input type="number" step="0.01" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">تاريخ الانتهاء</label>
+                    <input type="date" class="input-field w-full border border-gray-300 rounded-lg py-2 px-4 focus:outline-none">
+                </div>
+                
+                <div class="flex justify-end space-x-2">
+                    <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg transition" onclick="closeModal('addMedicineModal')">
+                        إلغاء
+                    </button>
+                    <button class="btn-primary text-white py-2 px-4 rounded-lg">
+                        <i class="fas fa-save ml-2"></i>
+                        حفظ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const GEMINI_API_KEY = 'AIzaSyAwNUsR8LW6Z5cB9pKb-NGbil1TsxXigdQ';
+        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up chat functionality
+            setupChat();
+            
+            // Show dashboard by default
+            showSection('dashboard');
+        });
+        
+        // Show a specific section
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show the selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Find and activate the corresponding sidebar item
+            const sidebarItems = document.querySelectorAll('.sidebar-item');
+            sidebarItems.forEach(item => {
+                if (item.getAttribute('onclick').includes(sectionId)) {
+                    item.classList.add('active');
+                }
+            });
+        }
+        
+        // Setup chat functionality
+        function setupChat() {
+            const chatInput = document.getElementById('chatInput');
+            const sendButton = document.getElementById('sendButton');
+            
+            sendButton.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        }
+        
+        // Send a message to the AI
+        function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            addChatMessage('user', message);
+            
+            // Clear input
+            chatInput.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Send message to API
+            sendToGeminiAI(message);
+        }
+        
+        // Add a message to the chat
+        function addChatMessage(role, content) {
+            const chatMessages = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message mb-4';
+            
+            if (role === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="flex items-start justify-end">
+                        <div class="bg-blue-600 text-white p-4 rounded-lg shadow-sm max-w-md">
+                            <p>${content}</p>
+                        </div>
+                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-user text-blue-600"></i>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="bg-blue-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-robot text-blue-600"></i>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-sm max-w-md">
+                            <p class="text-gray-700">${content}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            const chatContainer = document.querySelector('.chat-container');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.classList.remove('hidden');
+            
+            // Scroll to bottom
+            const chatContainer = document.querySelector('.chat-container');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.classList.add('hidden');
+        }
+        
+        // Send message to Gemini AI API
+        async function sendToGeminiAI(message) {
+            try {
+                const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                parts: [
+                                    {
+                                        text: `أنت مساعد ذكي لصيدلية الكواكبي. مهمتك هي مساعدة المستخدمين في الاستفسارات المتعلقة بالأدوية والمخزون والمبيعات. يجب أن تكون إجاباتك دقيقة ومفيدة. إذا طلب منك المستخدم تسجيل بيع دواء، قم بتأكيد التسجيل مع ذكر اسم الدواء والسعر. المستخدم يقول: ${message}`
+                                    }
+                                ]
+                            }
+                        ]
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide typing indicator
+                hideTypingIndicator();
+                
+                // Add AI response to chat
+                if (data.candidates && data.candidates.length > 0 && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts.length > 0) {
+                    const aiResponse = data.candidates[0].content.parts[0].text;
+                    addChatMessage('assistant', aiResponse);
+                    
+                    // Check if the message is a sales record
+                    if (message.includes('سجل بيع') || message.includes('بيع دواء')) {
+                        processSalesRecord(message);
+                    }
+                } else {
+                    addChatMessage('assistant', 'عذراً، حدث خطأ في معالجة طلبك. يرجى المحاولة مرة أخرى.');
+                }
+            } catch (error) {
+                console.error('Error sending message to AI:', error);
+                hideTypingIndicator();
+                addChatMessage('assistant', 'عذراً، حدث خطأ في الاتصال بالخادم. يرجى المحاولة مرة أخرى.');
+            }
+        }
+        
+        // Process sales record from message
+        function processSalesRecord(message) {
+            // Extract medicine name and price from the message
+            // This is a simple implementation, in a real app you would use NLP
+            const medicineMatch = message.match(/بيع دواء (\w+)/);
+            const priceMatch = message.match(/سعر (\d+(?:\.\d+)?)/);
+            
+            if (medicineMatch && priceMatch) {
+                const medicineName = medicineMatch[1];
+                const price = parseFloat(priceMatch[1]);
+                
+                // Show notification
+                showNotification('success', `تم تسجيل بيع ${medicineName} بسعر $${price.toFixed(2)}`);
+                
+                // Update inventory (in a real app, this would update the database)
+                updateInventory(medicineName, 1);
+            }
+        }
+        
+        // Update inventory
+        function updateInventory(medicineName, quantity) {
+            // In a real app, this would update the database
+            console.log(`Updating inventory: ${medicineName} -${quantity}`);
+            
+            // For demo purposes, we'll just show a notification
+            showNotification('info', `تم تحديث مخزون ${medicineName}`);
+        }
+        
+        // Quick command
+        function quickCommand(command) {
+            document.getElementById('chatInput').value = command;
+            sendMessage();
+        }
+        
+        // Record sale
+        function recordSale() {
+            const medicineName = document.querySelector('#sales select').value;
+            const quantity = parseInt(document.querySelector('#sales input[type="number"]').value);
+            const price = parseFloat(document.querySelector('#sales input[step="0.01"]').value);
+            const total = quantity * price;
+            
+            // Show notification
+            showNotification('success', `تم تسجيل بيع ${medicineName} (${quantity} قطعة) بسعر $${total.toFixed(2)}`);
+            
+            // Update inventory
+            updateInventory(medicineName, quantity);
+            
+            // Reset form
+            document.querySelector('#sales input[type="number"]').value = 1;
+            document.querySelector('#sales input[step="0.01"]').value = 10.00;
+            document.querySelector('#sales input[readonly]').value = 10.00;
+        }
+        
+        // Quick sale
+        function quickSale(medicineName, quantity, price) {
+            const total = quantity * price;
+            
+            // Show notification
+            showNotification('success', `تم تسجيل بيع ${medicineName} (${quantity} قطعة) بسعر $${total.toFixed(2)}`);
+            
+            // Update inventory
+            updateInventory(medicineName, quantity);
+            
+            // Switch to sales section
+            showSection('sales');
+        }
+        
+        // Generate video
+        function generateVideo() {
+            // Show notification
+            showNotification('info', 'جاري إنشاء الفيديو، قد يستغرق هذا بعض الوقت...');
+            
+            // In a real app, this would call the video generation API
+            setTimeout(() => {
+                showNotification('success', 'تم إنشاء الفيديو بنجاح!');
+            }, 3000);
+        }
+        
+        // Show add medicine modal
+        function showAddMedicineModal() {
+            document.getElementById('addMedicineModal').classList.add('active');
+        }
+        
+        // Close modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        // Show notification
+        function showNotification(type, message) {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('i');
+            const text = notification.querySelector('span');
+            
+            // Set notification type
+            notification.className = 'notification ' + type;
+            
+            // Set icon based on type
+            if (type === 'success') {
+                icon.className = 'ml-2 fas fa-check-circle';
+            } else if (type === 'error') {
+                icon.className = 'ml-2 fas fa-exclamation-circle';
+            } else if (type === 'warning') {
+                icon.className = 'ml-2 fas fa-exclamation-triangle';
+            } else {
+                icon.className = 'ml-2 fas fa-info-circle';
+            }
+            
+            // Set message
+            text.textContent = message;
+            
+            // Show notification
+            notification.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
